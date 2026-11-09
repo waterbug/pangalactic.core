@@ -21,7 +21,7 @@ requirements:
     - pytz
     - rdflib
     - ruamel_yaml
-    - sqlalchemy
+    - sqlalchemy >=2.1
     - tzlocal
     - xlrd
     - xlwt
