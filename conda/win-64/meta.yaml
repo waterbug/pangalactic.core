@@ -20,7 +20,7 @@ requirements:
     - python-dateutil
     - pytz
     - rdflib
-    - ruamel_yaml
+    - ruamel.yaml
     - sqlalchemy >=2.1
     - tzlocal
     - unidecode

@@ -13,13 +13,15 @@ import unittest
 # set the orb
 import pangalactic.core.set_uberorb
 
-from pangalactic.core             import orb
+from pangalactic.core             import orb, yaml_dumps
 from pangalactic.core.dbdump      import dump_db_to_yaml, read_cache
 from pangalactic.core.serializers import serialize
 from pangalactic.core.test.utils  import create_test_users, create_test_project
 from pangalactic.core.serializers import deserialize
 
-import ruamel_yaml as yaml
+# import ruamel_yaml as yaml
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
 
 HOME = 'dbdump_test'
 orb.start(home=HOME)
@@ -37,7 +39,7 @@ def dump():
                         'sqlite:///' + os.path.join(orb.home, 'local.db'),
                         DUMP, home=orb.home)
     with open(DUMP) as f:
-        return n, yaml.safe_load(f.read())
+        return n, yaml.load(f.read())
 
 
 class DbDumpTest(unittest.TestCase):
@@ -178,6 +180,27 @@ class DbDumpTest(unittest.TestCase):
         """
         self.assertEqual({}, read_cache(orb.home, 'no_such_cache'))
         self.assertEqual({}, read_cache('/no/such/home', 'parameters'))
+
+    def test_10_strings_survive_a_yaml_round_trip(self):
+        """
+        CASE:  strings that look like other yaml types are still strings when
+        read back.  An id of "123" that is written unquoted comes back as an
+        integer, silently, in a file the migration depends on.
+        """
+        data = {'a': '123', 'b': 'true', 'c': '1.0', 'd': 'null', 'e': '',
+                'f': '2026-01-01', 'g': 'caf\u00e9', 'h': 'two\nlines'}
+        for allow_unicode in (True, False):
+            text = yaml_dumps(data, allow_unicode=allow_unicode)
+            self.assertEqual(data, yaml.load(text))
+
+    def test_11_a_failed_dump_does_not_break_the_next_one(self):
+        """
+        CASE:  a dump that raises leaves later dumps working.  A ruamel.yaml
+        YAML instance is unusable after its dump() raises.
+        """
+        with self.assertRaises(Exception):
+            yaml_dumps({'a': object()})
+        self.assertEqual({'a': 1}, yaml.load(yaml_dumps({'a': 1})))
 
 
 if __name__ == '__main__':

@@ -2,7 +2,6 @@
 """
 Pan Galactic meta characteristics and utilities
 """
-import codecs
 import json
 import string
 import unicodedata
@@ -795,7 +794,7 @@ def dump_metadata(extr, fpath):
     """
     JSON-serialize an extract and write it utf-8-encoded into file.
     """
-    f = codecs.open(fpath, 'w', 'utf-8')
+    f = open(fpath, 'w', encoding='utf-8')
     json.dump(extr, f, sort_keys=True, indent=4, ensure_ascii=True)
     f.close()
 
@@ -803,7 +802,7 @@ def load_metadata(fpath):
     """
     Read and deserialize a utf-8-encoded JSON-serialized extract from a file.
     """
-    f = codecs.open(fpath, 'r', 'utf-8')
+    f = open(fpath, 'r', encoding='utf-8')
     data = f.read()
     f.close()
     return json.loads(data)

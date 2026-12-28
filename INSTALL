@@ -79,12 +79,9 @@ the dependencies listed below.
 
           Configuration:  'conda install rdflib'
 
-    - ruamel_yaml <=0.15
-      * NOTE: the pin to under 0.15 is recommended by the package for
-        "production" use (possibly unstable API changes) currently, this
-        results in conda installing version 0.11.14
+    - ruamel.yaml
 
-          Configuration:  'conda install ruamel_yaml'
+          Configuration:  'conda install ruamel.yaml'
 
     - SqlAlchemy
       <http://www.sqlalchemy.org>

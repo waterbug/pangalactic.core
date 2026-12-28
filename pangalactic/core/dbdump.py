@@ -44,9 +44,9 @@ objects, same oids, and identical field sets once the caches are attached.
 """
 import os
 
-import ruamel_yaml as yaml
-
 from sqlalchemy import create_engine, MetaData, select
+
+from pangalactic.core import yaml_dumps
 
 
 def read_cache(home, name):
@@ -168,7 +168,9 @@ def dump_db_to_yaml(db_url, fpath, home=None, log=None):
     dir_path = os.path.dirname(fpath)
     if dir_path and not os.path.exists(dir_path):
         os.makedirs(dir_path)
+    # serialize *before* opening the file, which truncates it
+    data = yaml_dumps(sobjs, allow_unicode=False)
     with open(fpath, 'w') as f:
-        f.write(yaml.safe_dump(sobjs, default_flow_style=False))
+        f.write(data)
     note(f'  {len(sobjs)} objects written to "{fpath}".')
     return len(sobjs)

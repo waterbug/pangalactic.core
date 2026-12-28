@@ -7,7 +7,9 @@ import json, os, shutil
 import unittest
 
 # yaml
-import ruamel_yaml as yaml
+# import ruamel_yaml as yaml
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
 
 # python-dateutil
 import dateutil.parser as dtparser
@@ -313,8 +315,8 @@ class OrbTest(unittest.TestCase):
         Person = orb.classes['Person']
         obj = Person(oid='0123456789', name='John Icecicleboy')
         res = serialize(orb, [obj])
-        # data = yaml.safe_dump(res)
-        # out_data = yaml.safe_load(data)
+        # data = yaml.dump(res)
+        # out_data = yaml.load(data)
         out_objs = deserialize(orb, res)
         # serialized form includes only the original object
         out_obj = out_objs[0]
@@ -609,7 +611,7 @@ class OrbTest(unittest.TestCase):
         f = open('parm_test.yaml')
         data = f.read()
         f.close()
-        sobjs = yaml.safe_load(data)
+        sobjs = yaml.load(data)
         objs = deserialize(orb, sobjs)
         parameters = sobjs[0]['parameters']
         for o in objs:

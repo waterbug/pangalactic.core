@@ -47,7 +47,7 @@ dependencies = [
     "python-dateutil",
     "pytz",
     "rdflib",
-    "ruamel_yaml",
+    "ruamel.yaml",
     "sqlalchemy",
     "tzlocal",
     "xlrd",

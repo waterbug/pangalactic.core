@@ -44,8 +44,10 @@ from typing import Optional
 # Louie: dispatcher
 from pydispatch import dispatcher
 
-# ruamel_yaml
-import ruamel_yaml as yaml
+# ruamel.yaml
+# import ruamel_yaml as yaml
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
 
 # SQLAlchemy
 from sqlalchemy     import sql
@@ -62,6 +64,7 @@ from pangalactic.core             import trash, read_trash
 from pangalactic.core             import read_deletion_queue
 from pangalactic.core             import read_parm_del_queue
 from pangalactic.core             import refdata, ref_db
+from pangalactic.core             import yaml_dumps
 from pangalactic.core.registry    import PanGalacticRegistry
 from pangalactic.core.dbdump      import dump_db_to_yaml
 from pangalactic.core.mapping     import schema_maps, schema_version
@@ -687,8 +690,10 @@ class UberORB(object):
         s_objs = serialize(self, self.get_all_subtypes('Identifiable'),
                            include_refdata=True)
         try:
+            # serialize *before* opening the file, which truncates it
+            data = yaml_dumps(s_objs, allow_unicode=False)
             with open(os.path.join(dir_path, fname), 'w') as f:
-                f.write(yaml.safe_dump(s_objs, default_flow_style=False))
+                f.write(data)
                 self.log.info('  dump to yaml completed.')
                 self.log.debug('  {} db objects written.'.format(len(s_objs)))
                 self.db_dump_complete = True
@@ -1039,7 +1044,7 @@ class UberORB(object):
         if os.path.exists(data_path):
             try:
                 with open(data_path) as f:
-                    sdata = yaml.safe_load(f.read())
+                    sdata = yaml.load(f.read())
                     if __version__ in schema_maps:
                         map_fn = schema_maps[__version__]
                         sdata = map_fn(sdata)

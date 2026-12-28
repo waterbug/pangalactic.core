@@ -13,8 +13,10 @@ from functools import reduce
 from pathlib   import Path
 from uuid      import uuid4
 
-# ruamel_yaml
-import ruamel_yaml as yaml
+# ruamel.yaml
+# import ruamel_yaml as yaml
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
 
 # PanGalactic
 # core
@@ -25,6 +27,7 @@ from pangalactic.core             import prefs, read_prefs
 from pangalactic.core             import state, read_state, write_state
 from pangalactic.core             import trash, read_trash
 from pangalactic.core             import refdata
+from pangalactic.core             import yaml_dumps
 from pangalactic.core.mapping     import schema_maps, schema_version
 from pangalactic.core.meta        import TEXT_PROPERTIES
 from pangalactic.core.parametrics import (add_default_parameters,
@@ -612,9 +615,9 @@ class FastOrb(object):
             fname = 'db-dump-' + dts + '.yaml'
         self.log.info('  dumping db to yaml ...')
         serialized_objs = serialize(self, db.values())
-        f = open(os.path.join(dir_path, fname), 'w')
-        f.write(yaml.safe_dump(serialized_objs, default_flow_style=False))
-        f.close()
+        data = yaml_dumps(serialized_objs, allow_unicode=False)
+        with open(os.path.join(dir_path, fname), 'w') as f:
+            f.write(data)
         self.log.info('  dump to yaml completed.')
         self.log.debug('  {} objects written.'.format(len(serialized_objs)))
 
@@ -799,7 +802,7 @@ class FastOrb(object):
         if os.path.exists(data_path):
             try:
                 f = open(data_path)
-                sdata = yaml.safe_load(f.read())
+                sdata = yaml.load(f.read())
                 if __version__ in schema_maps:
                     map_fn = schema_maps[__version__]
                     sdata = map_fn(sdata)

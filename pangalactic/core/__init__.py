@@ -4,6 +4,7 @@ The Pan Galactic Engineering Framework (PGEF) core package.
 """
 import os
 import sys
+from io import StringIO
 
 # RDFLib
 from rdflib import URIRef
@@ -12,8 +13,10 @@ from rdflib import URIRef
 from sqlalchemy import (Boolean, Date, DateTime, Float, Integer, LargeBinary,
                         String, Time)
 
-# ruamel yaml
-import ruamel_yaml as yaml
+# ruamel.yaml
+# import ruamel_yaml as yaml
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
 
 # pangalactic version
 __version__ = '4.4'
@@ -168,13 +171,31 @@ deletion_queue = {}
 # written as soon as an item is queued rather than at shutdown.
 parm_del_queue = {}
 
-def my_unicode_repr(self, data):
+def yaml_dumps(data, allow_unicode=True):
     """
-    Encode dumped unicode as utf-8.
-    """
-    return self.represent_str(data.encode('utf-8'))
+    Serialize an object to a yaml string (the equivalent of the
+    "safe_dump(data)" function in the old ruamel_yaml api, which the
+    ruamel.yaml YAML class does not provide -- it only writes to streams).
 
-yaml.representer.Representer.add_representer(str, my_unicode_repr)
+    NOTE: a new YAML instance is used for each call because an instance whose
+    dump() raises an exception is left holding the stream it was writing to,
+    and all subsequent dumps using that instance fail.
+
+    Args:
+        data (object):  the object to be serialized
+
+    Keyword Args:
+        allow_unicode (bool):  if False, non-ascii characters are escaped
+
+    Returns:
+        str:  the yaml serialization
+    """
+    dumper = YAML(typ='safe')
+    dumper.default_flow_style = False
+    dumper.allow_unicode = allow_unicode
+    stream = StringIO()
+    dumper.dump(data, stream)
+    return stream.getvalue()
 
 def get_user_home():
     """
@@ -209,7 +230,7 @@ def read_config(configpath):
         with open(configpath) as f:
             data = f.read()
         if data:
-            config.update(yaml.safe_load(data))
+            config.update(yaml.load(data))
 
 def write_config(configpath):
     """
@@ -219,8 +240,7 @@ def write_config(configpath):
     # NOTE: serialize *before* opening the file -- opening in 'w' mode
     # truncates it, so a yaml exception here would destroy the previous
     # contents.
-    data = yaml.safe_dump(config, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(config)
     with open(configpath, 'w') as f:
         f.write(data)
 
@@ -234,7 +254,7 @@ def read_deleted(deletedpath):
         with open(deletedpath) as f:
             data = f.read()
         if data:
-            deleted.update(yaml.safe_load(data))
+            deleted.update(yaml.load(data))
 
 def write_deleted(deletedpath):
     """
@@ -243,8 +263,7 @@ def write_deleted(deletedpath):
     """
     # TODO:  create checksum for security
     # NOTE: serialize *before* opening the file (see write_config).
-    data = yaml.safe_dump(deleted, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(deleted)
     with open(deletedpath, 'w') as f:
         f.write(data)
 
@@ -259,7 +278,7 @@ def read_deletion_queue(queuepath):
         with open(queuepath) as f:
             data = f.read()
         if data:
-            deletion_queue.update(yaml.safe_load(data))
+            deletion_queue.update(yaml.load(data))
 
 def write_deletion_queue(queuepath):
     """
@@ -272,8 +291,7 @@ def write_deletion_queue(queuepath):
     NOTE: serialize *before* opening the file (see write_config).
     """
     # TODO:  create checksum for security
-    data = yaml.safe_dump(deletion_queue, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(deletion_queue)
     with open(queuepath, 'w') as f:
         f.write(data)
 
@@ -288,7 +306,7 @@ def read_parm_del_queue(queuepath):
         with open(queuepath) as f:
             data = f.read()
         if data:
-            parm_del_queue.update(yaml.safe_load(data))
+            parm_del_queue.update(yaml.load(data))
 
 def write_parm_del_queue(queuepath):
     """
@@ -299,8 +317,7 @@ def write_parm_del_queue(queuepath):
     NOTE: serialize *before* opening the file (see write_config).
     """
     # TODO:  create checksum for security
-    data = yaml.safe_dump(parm_del_queue, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(parm_del_queue)
     with open(queuepath, 'w') as f:
         f.write(data)
 
@@ -313,15 +330,14 @@ def read_prefs(prefspath):
         with open(prefspath) as f:
             data = f.read()
         if data:
-            prefs.update(yaml.safe_load(data))
+            prefs.update(yaml.load(data))
 
 def write_prefs(prefspath):
     """
     Write user preferences to the prefs file.
     """
     # NOTE: serialize *before* opening the file (see write_config).
-    data = yaml.safe_dump(prefs, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(prefs)
     with open(prefspath, 'w') as f:
         f.write(data)
 
@@ -334,7 +350,7 @@ def read_state(statepath):
         with open(statepath) as f:
             data = f.read()
         if data:
-            saved_state = yaml.safe_load(data)
+            saved_state = yaml.load(data)
             # do not use saved 'app_' items -- may be modified in a new release
             app_items = []
             for item in saved_state:
@@ -354,8 +370,7 @@ def write_state(statepath):
     if state.get('sys_trees'):
         del state['sys_trees']
     # NOTE: serialize *before* opening the file (see write_config).
-    data = yaml.safe_dump(state, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(state)
     with open(statepath, 'w') as f:
         f.write(data)
 
@@ -368,15 +383,14 @@ def read_trash(trashpath):
         with open(trashpath) as f:
             data = f.read()
         if data:
-            trash.update(yaml.safe_load(data))
+            trash.update(yaml.load(data))
 
 def write_trash(trashpath):
     """
     Write `trash` dictionary to the trash file.
     """
     # NOTE: serialize *before* opening the file (see write_config).
-    data = yaml.safe_dump(trash, allow_unicode=True,
-                          default_flow_style=False)
+    data = yaml_dumps(trash)
     with open(trashpath, 'w') as f:
         f.write(data)
 
