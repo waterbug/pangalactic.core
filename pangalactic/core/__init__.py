@@ -19,7 +19,7 @@ from ruamel.yaml import YAML
 yaml = YAML(typ='safe')
 
 # pangalactic version
-__version__ = '4.4'
+__version__ = '4.5.dev0'
 
 # `diagramz` is a module-level dict that contains the data structure of the
 # diagram cache (see pangalactic.node.gui.diagrams.view for more detail)
